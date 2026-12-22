@@ -4,6 +4,12 @@ A beginner-friendly AI agent capstone based on Chapter 13 (AI Agents & Agentic W
 
 The browser interface is built with **Streamlit**, the backend uses **FastAPI**, and the agent uses **Gemini** and DDGS search. A fixed offline demo works without an API key.
 
+## Open in Google Colab
+
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/zigma51/gemini-research-agent/blob/main/Chapter_13_Autonomous_Web_Researcher.ipynb)
+
+Launch the self-contained student notebook directly in Colab. A Gemini API key is needed only for live research.
+
 ## How it works
 
 ```mermaid
@@ -26,8 +32,8 @@ The agent has one tool and a three-search limit. It remembers search result snip
 Clone this repository and open its directory.
 
 ```bash
-git clone https://github.com/zigma51/chapter13-web-researcher.git
-cd chapter13-web-researcher
+git clone https://github.com/zigma51/gemini-research-agent.git
+cd gemini-research-agent
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
