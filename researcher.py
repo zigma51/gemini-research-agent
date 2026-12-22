@@ -40,8 +40,13 @@ def remember(sources, results):
     return new_sources
 
 
+def progress(step, label, message):
+    """A small, observable workflow update sent to the web UI."""
+    return {"type": "progress", "step": step, "label": label, "message": message}
+
+
 def research(client, model, question, search=search_web):
-    """Let Gemini decide what to search, execute tools and observe results."""
+    """Yield workflow updates as Gemini requests tools and observes results."""
     sources = []
     activity = []
     prompt = (
@@ -52,12 +57,16 @@ def research(client, model, question, search=search_web):
     )
     previous = {}
 
-    for _ in range(MAX_SEARCHES):
+    yield progress(1, "Planning", "Gemini is deciding what information to look for.")
+    for turn in range(MAX_SEARCHES):
+        if turn:
+            yield progress(2, "Reviewing evidence", "Gemini is checking whether another search is needed.")
         reply = client.interactions.create(
             model=model, input=prompt, tools=[SEARCH_TOOL], **previous
         )
         actions = [step for step in reply.steps if step.type == "function_call"]
         if not actions:
+            yield progress(2, "Evidence gathered", f"{len(sources)} sources collected. The planner has finished.")
             break
 
         observations = []
@@ -66,6 +75,7 @@ def research(client, model, question, search=search_web):
                 return sources, activity
 
             query = action.arguments.get("query", "")
+            yield progress(2, "Searching the web", f'Search {len(activity) + 1} of {MAX_SEARCHES}: {query}')
             try:
                 if action.name != "search_web" or not isinstance(query, str) or not query.strip():
                     raise ValueError("Choose search_web with a nonempty query.")
@@ -76,6 +86,7 @@ def research(client, model, question, search=search_web):
                 observation = {"error": "Search failed. Try a different query."}
                 activity.append({"query": str(query), "status": "Search failed"})
 
+            yield progress(2, "Reviewing results", f"{activity[-1]['status']} · {len(sources)} total sources")
             observations.append({
                 "type": "function_result",
                 "name": action.name,
@@ -143,17 +154,29 @@ def demo_research():
     }
 
 
-def run_research(question, api_key, model):
+def run_research_events(question, api_key, model):
     from google import genai
 
     client = genai.Client(api_key=api_key)
-    sources, activity = research(client, model, question)
+    sources, activity = yield from research(client, model, question)
+    message = f"Gemini is drafting findings from {len(sources)} sources." if sources else "No evidence was found. Preparing the research summary."
+    yield progress(3, "Writing report", message)
     findings = write_report(client, model, question, sources)
-    return {
+    yield {"type": "result", "result": {
         "question": question,
         "findings": findings,
         "report": format_report(question, findings, sources),
         "sources": sources,
         "activity": activity,
         "demo": False,
-    }
+    }}
+
+
+def demo_research_events():
+    """Show the three stages of the scripted classroom demonstration."""
+    yield progress(1, "Planning", "The demo selects a sample research question.")
+    yield progress(2, "Searching the web (demo)", "Search 1 of 3: university food waste reduction")
+    result = demo_research()
+    yield progress(2, "Reviewing results", "2 fictional sources collected.")
+    yield progress(3, "Writing report (demo)", "The demo prepares a sample report from the fictional sources.")
+    yield {"type": "result", "result": result}

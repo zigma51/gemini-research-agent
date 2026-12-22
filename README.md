@@ -69,9 +69,9 @@ python -m streamlit run app.py
 
 Use the Windows activation command above if applicable.
 
-Open **[localhost:8501](http://localhost:8501)** and select Offline demo. For live research, select Live Gemini research and enter your question. Explore the Report, Sources and Agent activity tabs, then download the Markdown report.
+Open **[localhost:8501](http://localhost:8501)** and select Offline demo. For live research, select Live Gemini research and enter your question. The live status panel shows the current stage and search progress (planning, gathering evidence, writing). Explore the Report, Sources and Agent activity tabs, then download the Markdown report.
 
-FastAPI's interactive API documentation is available at [localhost:8000/docs](http://localhost:8000/docs). The API provides `GET /health` and `POST /research`.
+FastAPI's interactive API documentation is available at [localhost:8000/docs](http://localhost:8000/docs). The API provides `GET /health`, `POST /research` and `POST /research/stream` for progress updates.
 
 ## Learn and build
 

@@ -1,5 +1,6 @@
 """Streamlit browser interface. All research runs through the FastAPI service."""
 
+import json
 import os
 
 import requests
@@ -48,19 +49,43 @@ if st.button("Run research", type="primary", use_container_width=True):
     if not question.strip():
         st.warning("Enter a research question first.")
     else:
-        with st.spinner("Researching and writing the report…"):
+        with st.status("Step 1 of 3 · Starting research", expanded=True) as status:
+            current = st.empty()
+            current.write("Connecting to the research API.")
             try:
-                response = requests.post(
-                    f"{API_URL}/research",
+                with requests.post(
+                    f"{API_URL}/research/stream",
                     json={"question": question, "demo": is_demo},
                     timeout=180,
-                )
-                if response.ok:
-                    st.session_state["result"] = response.json()
-                else:
-                    st.error(response.json().get("detail", "Research failed."))
+                    stream=True,
+                ) as response:
+                    if not response.ok:
+                        detail = response.json().get("detail", "Research failed.")
+                        status.update(label="Couldn't start research", state="error")
+                        current.error(detail if isinstance(detail, str) else "Check the research question.")
+                    else:
+                        for line in response.iter_lines(chunk_size=1):
+                            if not line:
+                                continue
+                            event = json.loads(line)
+                            if event["type"] == "progress":
+                                status.update(label=f"Step {event['step']} of 3 · {event['label']}")
+                                current.write(event["message"])
+                            elif event["type"] == "result":
+                                st.session_state["result"] = event["result"]
+                                status.update(label="Research complete · 3 of 3 stages", state="complete", expanded=False)
+                                current.write("The report is ready to explore below.")
+                            elif event["type"] == "error":
+                                status.update(label="Research interrupted", state="error")
+                                current.error(event["message"])
+                                break
+                        else:
+                            if "result" not in st.session_state:
+                                status.update(label="Research interrupted", state="error")
+                                current.error("The API ended the response before the report was ready.")
             except (requests.RequestException, ValueError):
-                st.error("Could not reach the research API. Check that FastAPI is running.")
+                status.update(label="Research interrupted", state="error")
+                current.error("Could not reach the research API. Check that FastAPI is running.")
 
 result = st.session_state.get("result")
 if result and result["demo"] == is_demo:
@@ -88,8 +113,13 @@ if result and result["demo"] == is_demo:
             st.write("No sources were collected.")
 
     with activity_tab:
+        st.markdown("**1 · Planning**")
+        st.caption("The planner received the question and decided what to look for.")
+        st.markdown("**2 · Gathering evidence**")
         for index, action in enumerate(result["activity"], start=1):
             st.write(f"**Search {index}:** {action['query']}")
             st.caption(action["status"])
         if not result["activity"]:
             st.write("No search actions were recorded.")
+        st.markdown("**3 · Writing**")
+        st.caption("A report was created using the collected snippets." if result["sources"] else "A summary was created because no sources were collected.")
