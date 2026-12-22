@@ -1,6 +1,6 @@
 # Mini Research Agent
 
-A beginner-friendly AI agent capstone based on Chapter 13 (AI Agents & Agentic Workflows). Ask a question and watch Gemini choose web searches, collect sources, and write a short cited report.
+A beginner-friendly AI agent capstone based on Chapter 13 (AI Agents & Agentic Workflows). Ask a question and watch Gemini choose web searches, evaluate evidence, adapt its searches, and write a short cited report.
 
 The browser interface is built with **Streamlit**, the backend uses **FastAPI**, and the agent uses **Gemini** and DDGS search. A fixed offline demo works without an API key.
 
@@ -18,12 +18,15 @@ flowchart TD
     B --> C[Gemini research planner]
     C --> D[Web search tool]
     D -->|Search results| C
-    C --> E[Gemini report writer]
-    E --> B
+    C --> E[Evidence reviewer]
+    E -->|Evidence gap| F[Targeted follow-up search]
+    F --> E
+    E -->|Ready or budget reached| G[Gemini report writer]
+    G --> B
     B --> A
 ```
 
-The agent has one tool and a three-search limit. It remembers search result snippets and passes them to a separate writer call. Source IDs connect the findings to the collected URLs.
+The planner can make up to two searches. A separate evidence reviewer checks relevance and coverage and can request one additional focused search, then reviews the results again. The writer uses the collected snippets and the review to prepare a brief. Source IDs connect findings to the collected URLs. The total budget is three searches.
 
 ## Setup
 
@@ -69,7 +72,7 @@ python -m streamlit run app.py
 
 Use the Windows activation command above if applicable.
 
-Open **[localhost:8501](http://localhost:8501)** and select Offline demo. For live research, select Live Gemini research and enter your question. The live status panel shows the current stage and search progress (planning, gathering evidence, writing). Explore the Report, Sources and Agent activity tabs, then download the Markdown report.
+Open **[localhost:8501](http://localhost:8501)** and select Offline demo. For live research, select Live Gemini research and enter your question. The live workflow shows Plan, Research, Review and Write. Explore the Report, Sources and Agent decisions tabs to see searches, reviewer decisions and targeted follow-ups, then download the Markdown report.
 
 FastAPI's interactive API documentation is available at [localhost:8000/docs](http://localhost:8000/docs). The API provides `GET /health`, `POST /research` and `POST /research/stream` for progress updates.
 
@@ -77,19 +80,19 @@ FastAPI's interactive API documentation is available at [localhost:8000/docs](ht
 
 | File | Purpose |
 |---|---|
-| `researcher.py` | Gemini tool calling, research loop, memory and report writing |
+| `researcher.py` | Gemini tool calling, research loop, evidence review and report writing |
 | `api.py` | FastAPI endpoints and configuration |
 | `app.py` | Streamlit interface |
-| [Chapter_13_Autonomous_Web_Researcher.ipynb](Chapter_13_Autonomous_Web_Researcher.ipynb) | Self-contained, 45–60 minute Colab lesson and exercises |
+| [Chapter_13_Autonomous_Web_Researcher.ipynb](Chapter_13_Autonomous_Web_Researcher.ipynb) | Self-contained, 50–65 minute Colab lesson and exercises |
 
 ### Capstone assignment
 
 1. Run the demo and explain one action–observation cycle.
 2. Run a live research question of your choice.
 3. Check at least two original sources and verify one claim per source.
-4. Improve one feature, such as the planner instructions or source deduplication.
+4. Explain the reviewer’s decision and improve one feature, such as the reviewer rubric or source deduplication.
 5. Submit your code, report and a short explanation of the agent's decisions.
 
 **Suggested grading (20 points):** working agent (8), verified citations (5), meaningful improvement (4), explanation of the loop (3).
 
-This project uses search snippets and students should verify claims against the original pages. Full-page scraping and strict citation validation are optional extensions. Search or Gemini quota limits can affect live results.
+This project uses search snippets and students should verify claims against the original pages. Full-page scraping and claim-level citation validation are optional extensions. Search or Gemini quota limits can affect live results.
