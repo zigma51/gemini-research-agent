@@ -34,99 +34,141 @@ The planner can make up to two searches. A separate evidence reviewer checks rel
 
 ### macOS (Terminal)
 
-**Step 1 — Install the project**
-
-Open Terminal and run:
+**Step 1 — Clone the project and create a virtual environment**
 
 ```bash
 git clone https://github.com/zigma51/gemini-research-agent.git
 cd gemini-research-agent
 python3 -m venv .venv
-.venv/bin/python -m pip install -r requirements.txt
+```
+
+Check your version with `python3 --version`. Use Python 3.11, 3.12 or 3.13. If `.venv` already exists, skip the creation command.
+
+**Step 2 — Activate the virtual environment**
+
+From the project directory, activate the new or existing `.venv`:
+
+```bash
+source .venv/bin/activate
+python --version
+```
+
+Your terminal prompt should now begin with `(.venv)`.
+
+**Step 3 — Install dependencies and create the configuration file**
+
+```bash
+python -m pip install -r requirements.txt
 [ -f .env ] || cp .env.example .env
 ```
 
-Check your version with `python3 --version`. Use Python 3.11, 3.12 or 3.13.
-
-**Step 2 — Configure Gemini**
+**Step 4 — Configure Gemini**
 
 Open `.env` in a text editor and set `GEMINI_API_KEY=your_key_here`. The default model is already set to `gemini-3.5-flash-lite`.
 
-**Step 3 — Start FastAPI**
-
-From the project directory, run:
+**Step 5 — Start FastAPI**
 
 ```bash
-.venv/bin/python -m uvicorn api:app --port 8000
+python -m uvicorn api:app --port 8000
 ```
 
 Keep this terminal running.
 
-**Step 4 — Start Streamlit**
+**Step 6 — Start Streamlit**
 
-Open a second terminal in the same `gemini-research-agent` directory and run:
+Open a second terminal in the same `gemini-research-agent` directory, reactivate the existing environment, and run:
 
 ```bash
-.venv/bin/python -m streamlit run app.py
+source .venv/bin/activate
+python -m streamlit run app.py
 ```
 
 ### Windows (PowerShell)
 
 Use the PowerShell profile in Windows Terminal, or open PowerShell directly.
 
-**Step 1 — Install the project**
-
-Open PowerShell and run:
+**Step 1 — Clone the project and create a virtual environment**
 
 ```powershell
 git clone https://github.com/zigma51/gemini-research-agent.git
 cd gemini-research-agent
 py -3.12 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
+
+If you installed Python 3.11 or 3.13, use `py -3.11 -m venv .venv` or `py -3.13 -m venv .venv` instead. If `.venv` already exists, skip the creation command.
+
+**Step 2 — Activate the virtual environment**
+
+From the project directory, activate the new or existing `.venv`:
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+python --version
+```
+
+Your prompt should begin with `(.venv)`. If PowerShell blocks activation, you may skip activation and replace `python` in the remaining commands with `.\.venv\Scripts\python.exe`. This avoids changing the execution policy.
+
+**Step 3 — Install dependencies and create the configuration file**
+
+```powershell
+python -m pip install -r requirements.txt
 if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 ```
 
-If you installed Python 3.11 or 3.13, use `py -3.11 -m venv .venv` or `py -3.13 -m venv .venv` instead. These commands use the virtual environment directly, so no PowerShell activation or execution-policy changes are needed.
-
-**Step 2 — Configure Gemini**
+**Step 4 — Configure Gemini**
 
 Open `.env` in a text editor and set `GEMINI_API_KEY=your_key_here`. The default model is already set to `gemini-3.5-flash-lite`.
 
-**Step 3 — Start FastAPI**
-
-From the project directory, run:
+**Step 5 — Start FastAPI**
 
 ```powershell
-.\.venv\Scripts\python.exe -m uvicorn api:app --port 8000
+python -m uvicorn api:app --port 8000
 ```
 
 Keep this PowerShell window running.
 
-**Step 4 — Start Streamlit**
+**Step 6 — Start Streamlit**
 
-Open a second PowerShell window in the same `gemini-research-agent` directory and run:
+Open a second PowerShell window in the same `gemini-research-agent` directory, reactivate the existing environment, and run:
 
 ```powershell
-.\.venv\Scripts\python.exe -m streamlit run app.py
+.\.venv\Scripts\Activate.ps1
+python -m streamlit run app.py
 ```
 
 ### Windows Terminal (Command Prompt / CMD)
 
 Open Windows Terminal, select the **Command Prompt** profile from the dropdown next to the new-tab button, and follow these steps. You can also use the classic Command Prompt app.
 
-**Step 1 — Install the project**
+**Step 1 — Clone the project and create a virtual environment**
 
 ```bat
 git clone https://github.com/zigma51/gemini-research-agent.git
 cd gemini-research-agent
 py -3.12 -m venv .venv
-.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
+
+If you installed Python 3.11 or 3.13, replace `py -3.12` with `py -3.11` or `py -3.13`. If `.venv` already exists, skip the creation command.
+
+**Step 2 — Activate the virtual environment**
+
+From the project directory, activate the new or existing `.venv`:
+
+```bat
+.venv\Scripts\activate.bat
+python --version
+```
+
+Your prompt should now begin with `(.venv)`.
+
+**Step 3 — Install dependencies and create the configuration file**
+
+```bat
+python -m pip install -r requirements.txt
 if not exist .env copy .env.example .env
 ```
 
-If you installed Python 3.11 or 3.13, replace `py -3.12` with `py -3.11` or `py -3.13`.
-
-**Step 2 — Configure Gemini**
+**Step 4 — Configure Gemini**
 
 ```bat
 notepad .env
@@ -134,20 +176,21 @@ notepad .env
 
 Set `GEMINI_API_KEY=your_key_here` and save the file. The default model is `gemini-3.5-flash-lite`.
 
-**Step 3 — Start FastAPI**
+**Step 5 — Start FastAPI**
 
 ```bat
-.venv\Scripts\python.exe -m uvicorn api:app --port 8000
+python -m uvicorn api:app --port 8000
 ```
 
 Keep this Command Prompt tab running.
 
-**Step 4 — Start Streamlit**
+**Step 6 — Start Streamlit**
 
-Open a second Command Prompt tab in the same `gemini-research-agent` project directory and run:
+Open a second Command Prompt tab in the same `gemini-research-agent` project directory, reactivate the existing environment, and run:
 
 ```bat
-.venv\Scripts\python.exe -m streamlit run app.py
+.venv\Scripts\activate.bat
+python -m streamlit run app.py
 ```
 
 ### Using Python 3.13 on Windows
@@ -195,7 +238,7 @@ If you need to find the original environment, run `python -c "import sys; print(
 | Windows PowerShell | `.\venv\Scripts\Activate.ps1` |
 | Windows CMD | `venv\Scripts\activate.bat` |
 
-If your folder is named `.venv`, adjust the path accordingly. If PowerShell blocks activation, run the environment's Python executable directly, as shown in the Windows setup section.
+If your folder is named `.venv`, use the activation commands in Step 2 of the setup sections above. If PowerShell blocks activation, run the environment's Python executable directly, as explained in the PowerShell setup section.
 
 ## 2. Open the app
 
