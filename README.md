@@ -30,7 +30,7 @@ The planner can make up to two searches. A separate evidence reviewer checks rel
 
 ## 1. Set up and run locally
 
-**Requirements:** [Git](https://git-scm.com/downloads), Python 3.12 (recommended) or 3.11, and a [Gemini API key](https://aistudio.google.com/apikey) for live research. Choose the instructions for your operating system.
+**Requirements:** [Git](https://git-scm.com/downloads), Python 3.12 (recommended), 3.11 or 3.13, and a [Gemini API key](https://aistudio.google.com/apikey) for live research. Choose the instructions for your operating system. If your terminal already shows an active environment such as `(venv)`, see [Using an existing virtual environment](#using-an-existing-virtual-environment).
 
 ### macOS (Terminal)
 
@@ -43,10 +43,10 @@ git clone https://github.com/zigma51/gemini-research-agent.git
 cd gemini-research-agent
 python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
-cp .env.example .env
+[ -f .env ] || cp .env.example .env
 ```
 
-Use a Python 3.11 or 3.12 installation for the `python3` command.
+Check your version with `python3 --version`. Use Python 3.11, 3.12 or 3.13.
 
 **Step 2 — Configure Gemini**
 
@@ -83,10 +83,10 @@ git clone https://github.com/zigma51/gemini-research-agent.git
 cd gemini-research-agent
 py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-Copy-Item .env.example .env
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 ```
 
-If you installed Python 3.11, use `py -3.11 -m venv .venv` instead. These commands use the virtual environment directly, so no PowerShell activation or execution-policy changes are needed.
+If you installed Python 3.11 or 3.13, use `py -3.11 -m venv .venv` or `py -3.13 -m venv .venv` instead. These commands use the virtual environment directly, so no PowerShell activation or execution-policy changes are needed.
 
 **Step 2 — Configure Gemini**
 
@@ -121,10 +121,10 @@ git clone https://github.com/zigma51/gemini-research-agent.git
 cd gemini-research-agent
 py -3.12 -m venv .venv
 .venv\Scripts\python.exe -m pip install -r requirements.txt
-copy .env.example .env
+if not exist .env copy .env.example .env
 ```
 
-If you installed Python 3.11, replace `py -3.12` with `py -3.11`.
+If you installed Python 3.11 or 3.13, replace `py -3.12` with `py -3.11` or `py -3.13`.
 
 **Step 2 — Configure Gemini**
 
@@ -149,6 +149,53 @@ Open a second Command Prompt tab in the same `gemini-research-agent` project dir
 ```bat
 .venv\Scripts\python.exe -m streamlit run app.py
 ```
+
+### Using Python 3.13 on Windows
+
+If `python --version` shows a version like `Python 3.13.7`, use the major and minor version with the Windows launcher:
+
+```bat
+py -3.13 -m venv .venv
+```
+
+If `py` shows "No suitable Python runtime found", run `py --list` (or `py -0`) to see the detected versions. If `python --version` shows a supported Python version, you can also use `python -m venv .venv` to create the environment with that interpreter. Then continue with the installation commands for your terminal above.
+
+### Using an existing virtual environment
+
+If your prompt already shows `(venv)` or `(.venv)`, and it is your intended project environment, you can reuse it. Skip the environment creation command.
+
+In the project directory, check the active Python version and install the packages:
+
+```bash
+python --version
+python -m pip install -r requirements.txt
+```
+
+Create `.env` only if it does not exist, using the command for your shell in the setup sections above. Then configure your key.
+
+**Terminal 1 — FastAPI**
+
+```bash
+python -m uvicorn api:app --port 8000
+```
+
+**Terminal 2 — Streamlit**
+
+Open a second terminal in the same project directory, activate the same virtual environment, and run:
+
+```bash
+python -m streamlit run app.py
+```
+
+If you need to find the original environment, run `python -c "import sys; print(sys.executable)"` in the activated terminal. Both servers must use that same Python interpreter. For a project-local environment named `venv`, for example, use the following activation command in the second terminal:
+
+| Shell | Activate the existing `venv` |
+|---|---|
+| macOS Terminal | `source venv/bin/activate` |
+| Windows PowerShell | `.\venv\Scripts\Activate.ps1` |
+| Windows CMD | `venv\Scripts\activate.bat` |
+
+If your folder is named `.venv`, adjust the path accordingly. If PowerShell blocks activation, run the environment's Python executable directly, as shown in the Windows setup section.
 
 ## 2. Open the app
 
