@@ -28,49 +28,89 @@ flowchart TD
 
 The planner can make up to two searches. A separate evidence reviewer checks relevance and coverage and can request one additional focused search, then reviews the results again. The writer uses the collected snippets and the review to prepare a brief. Source IDs connect findings to the collected URLs. The total budget is three searches.
 
-## Setup
+## 1. Set up and run locally
 
-**Requirements:** Python 3.11 or 3.12, and a Gemini API key for live research.
+**Requirements:** [Git](https://git-scm.com/downloads), Python 3.12 (recommended) or 3.11, and a [Gemini API key](https://aistudio.google.com/apikey) for live research. Choose the instructions for your operating system.
 
-Clone this repository and open its directory.
+### macOS (Terminal)
+
+**Step 1 — Install the project**
+
+Open Terminal and run:
 
 ```bash
 git clone https://github.com/zigma51/gemini-research-agent.git
 cd gemini-research-agent
 python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements.txt
+.venv/bin/python -m pip install -r requirements.txt
 cp .env.example .env
 ```
 
-On Windows PowerShell, use `py -3.12 -m venv .venv`, `.venv\Scripts\Activate.ps1` and `Copy-Item .env.example .env` instead.
+Use a Python 3.11 or 3.12 installation for the `python3` command.
 
-Get a key from [Google AI Studio](https://aistudio.google.com/apikey) and edit `.env`:
+**Step 2 — Configure Gemini**
 
-```dotenv
-GEMINI_API_KEY=your_key_here
-GEMINI_MODEL=gemini-3.5-flash-lite
-```
+Open `.env` in a text editor and set `GEMINI_API_KEY=your_key_here`. The default model is already set to `gemini-3.5-flash-lite`.
 
-The model can be changed to one available to your Gemini account that supports function calling. Keep `.env` private. You can leave the key blank to run the offline demo.
+**Step 3 — Start FastAPI**
 
-## Run locally
-
-**Terminal 1 — start FastAPI**
+From the project directory, run:
 
 ```bash
-source .venv/bin/activate
-python -m uvicorn api:app --port 8000
+.venv/bin/python -m uvicorn api:app --port 8000
 ```
 
-**Terminal 2 — start Streamlit**
+Keep this terminal running.
+
+**Step 4 — Start Streamlit**
+
+Open a second terminal in the same `gemini-research-agent` directory and run:
 
 ```bash
-source .venv/bin/activate
-python -m streamlit run app.py
+.venv/bin/python -m streamlit run app.py
 ```
 
-Use the Windows activation command above if applicable.
+### Windows (PowerShell)
+
+**Step 1 — Install the project**
+
+Open PowerShell and run:
+
+```powershell
+git clone https://github.com/zigma51/gemini-research-agent.git
+cd gemini-research-agent
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+Copy-Item .env.example .env
+```
+
+If you installed Python 3.11, use `py -3.11 -m venv .venv` instead. These commands use the virtual environment directly, so no PowerShell activation or execution-policy changes are needed.
+
+**Step 2 — Configure Gemini**
+
+Open `.env` in a text editor and set `GEMINI_API_KEY=your_key_here`. The default model is already set to `gemini-3.5-flash-lite`.
+
+**Step 3 — Start FastAPI**
+
+From the project directory, run:
+
+```powershell
+.\.venv\Scripts\python.exe -m uvicorn api:app --port 8000
+```
+
+Keep this PowerShell window running.
+
+**Step 4 — Start Streamlit**
+
+Open a second PowerShell window in the same `gemini-research-agent` directory and run:
+
+```powershell
+.\.venv\Scripts\python.exe -m streamlit run app.py
+```
+
+## 2. Open the app
+
+Keep the API key in your local `.env` file. You can leave it blank to run the offline demo.
 
 Open **[localhost:8501](http://localhost:8501)** and select Offline demo. For live research, select Live Gemini research and enter your question. The live workflow shows Plan, Research, Review and Write. Explore the Report, Sources and Agent decisions tabs to see searches, reviewer decisions and targeted follow-ups, then download the Markdown report.
 
