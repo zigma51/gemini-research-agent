@@ -39,7 +39,7 @@ def research_events(request):
             status_code=503,
             detail="Set GEMINI_API_KEY in the backend .env file and restart the API.",
         )
-    model = os.getenv("GEMINI_MODEL", "gemini-3.8-flash")
+    model = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
     return run_research_events(request.question.strip(), api_key, model)
 
 

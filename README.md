@@ -46,7 +46,7 @@ Get a key from [Google AI Studio](https://aistudio.google.com/apikey) and edit `
 
 ```dotenv
 GEMINI_API_KEY=your_key_here
-GEMINI_MODEL=gemini-3.8-flash
+GEMINI_MODEL=gemini-3.5-flash-lite
 ```
 
 The model can be changed to one available to your Gemini account that supports function calling. Keep `.env` private. You can leave the key blank to run the offline demo.
