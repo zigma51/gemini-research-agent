@@ -72,6 +72,8 @@ Open a second terminal in the same `gemini-research-agent` directory and run:
 
 ### Windows (PowerShell)
 
+Use the PowerShell profile in Windows Terminal, or open PowerShell directly.
+
 **Step 1 — Install the project**
 
 Open PowerShell and run:
@@ -106,6 +108,46 @@ Open a second PowerShell window in the same `gemini-research-agent` directory an
 
 ```powershell
 .\.venv\Scripts\python.exe -m streamlit run app.py
+```
+
+### Windows Terminal (Command Prompt / CMD)
+
+Open Windows Terminal, select the **Command Prompt** profile from the dropdown next to the new-tab button, and follow these steps. You can also use the classic Command Prompt app.
+
+**Step 1 — Install the project**
+
+```bat
+git clone https://github.com/zigma51/gemini-research-agent.git
+cd gemini-research-agent
+py -3.12 -m venv .venv
+.venv\Scripts\python.exe -m pip install -r requirements.txt
+copy .env.example .env
+```
+
+If you installed Python 3.11, replace `py -3.12` with `py -3.11`.
+
+**Step 2 — Configure Gemini**
+
+```bat
+notepad .env
+```
+
+Set `GEMINI_API_KEY=your_key_here` and save the file. The default model is `gemini-3.5-flash-lite`.
+
+**Step 3 — Start FastAPI**
+
+```bat
+.venv\Scripts\python.exe -m uvicorn api:app --port 8000
+```
+
+Keep this Command Prompt tab running.
+
+**Step 4 — Start Streamlit**
+
+Open a second Command Prompt tab in the same `gemini-research-agent` project directory and run:
+
+```bat
+.venv\Scripts\python.exe -m streamlit run app.py
 ```
 
 ## 2. Open the app
